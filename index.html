@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>GFN QC PRO</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#edf2f7;
+margin:0;
+padding:15px;
+}
+
+.card{
+background:white;
+border-radius:15px;
+padding:20px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);
+max-width:650px;
+margin:auto;
+}
+
+.title{
+text-align:center;
+font-size:22px;
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.form-group{
+margin-bottom:10px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+font-size:16px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th{
+background:#2c5282;
+color:white;
+padding:8px;
+}
+
+td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+.berat{
+width:70px;
+font-size:18px;
+text-align:center;
+}
+
+.resultBox{
+margin-top:20px;
+background:#2c5282;
+color:white;
+border-radius:12px;
+padding:20px;
+text-align:center;
+}
+
+.gfn{
+font-size:65px;
+font-weight:bold;
+}
+
+.status{
+font-size:45px;
+font-weight:bold;
+}
+
+.ok{
+color:#00ff88;
+}
+
+.ng{
+color:#ff4d4d;
+}
+
+button{
+width:100%;
+margin-top:15px;
+padding:15px;
+font-size:18px;
+background:#2c5282;
+color:white;
+border:none;
+border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card" id="report">
+
+<div class="title">GFN SAND ANALYSIS</div>
+
+<div class="form-group">
+Tanggal
+<input type="date" id="tanggal">
+</div>
+
+<div class="form-group">
+Nama Sample
+<input type="text" id="sample" placeholder="Contoh: Zone B6">
+</div>
+
+<div class="form-group">
+Nama Operator
+<input type="text" id="operator" placeholder="Masukkan nama operator">
+</div>
+
+<div class="form-group">
+Shift
+<select id="shift">
+<option value="">Pilih Shift</option>
+<option value="White">White</option>
+<option value="Red">Red</option>
+</select>
+</div>
+
+<div class="form-group">
+Jam
+<input type="time" id="jam">
+</div>
+
+<table>
+
+<tr>
+<th>Mesh</th>
+<th>Berat</th>
+<th>%</th>
+<th>Index</th>
+<th>%xIndex</th>
+</tr>
+
+<tbody id="meshTable"></tbody>
+
+</table>
+
+<br>
+
+Total %xIndex : <span id="total">0</span>
+
+<div class="resultBox">
+
+<div>GFN</div>
+<div class="gfn" id="gfn">0</div>
+
+<div class="status" id="status">-</div>
+
+</div>
+
+</div>
+
+<button onclick="exportPDF()">Export PDF</button>
+
+<script>
+
+const mesh=[30,36,50,70,100,166,200,"PAN"];
+const index=[20,30,36,50,70,100,166,200];
+
+let html="";
+
+for(let i=0;i<mesh.length;i++){
+
+html+=`
+<tr>
+<td>${mesh[i]}</td>
+<td>
+<input class="berat"
+type="text"
+inputmode="decimal"
+pattern="[0-9.]*"
+oninput="calc()">
+</td>
+<td class="percent">0</td>
+<td class="index">${index[i]}</td>
+<td class="hasil">0</td>
+</tr>
+`;
+
+}
+
+document.getElementById("meshTable").innerHTML=html;
+
+function calc(){
+
+let berat=document.querySelectorAll(".berat");
+let percent=document.querySelectorAll(".percent");
+let hasil=document.querySelectorAll(".hasil");
+let idx=document.querySelectorAll(".index");
+
+let total=0;
+
+for(let i=0;i<berat.length;i++){
+
+let b=parseFloat(berat[i].value)||0;
+
+let p=((b/50)*100);
+
+p=Math.round(p*10)/10;
+
+percent[i].innerText=p;
+
+let h=p*idx[i].innerText;
+
+hasil[i].innerText=Math.round(h);
+
+total+=h;
+
+}
+
+document.getElementById("total").innerText=Math.round(total);
+
+let gfn=(total/100);
+
+gfn=Math.round(gfn*10)/10;
+
+document.getElementById("gfn").innerText=gfn;
+
+let status=document.getElementById("status");
+
+if(gfn>=58 && gfn<=60){
+
+status.innerHTML="<span class='ok'>OK</span>";
+
+}else{
+
+status.innerHTML="<span class='ng'>NG</span>";
+
+}
+
+}
+
+function exportPDF(){
+
+let element=document.getElementById("report");
+
+html2pdf().from(element).save("GFN_Report.pdf");
+
+}
+
+</script>
+
+</body>
+</html>
